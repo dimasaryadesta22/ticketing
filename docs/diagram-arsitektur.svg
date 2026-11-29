@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 470" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#44403c"/></marker>
+  </defs>
+  <rect width="900" height="470" fill="#ffffff"/>
+  <text x="450" y="34" text-anchor="middle" font-size="20" font-weight="700" fill="#1c1917">Arsitektur Container Tiketin (compose.yaml)</text>
+
+  <!-- host -->
+  <rect x="200" y="60" width="670" height="380" rx="14" fill="#fafaf9" stroke="#78716c"/>
+  <text x="220" y="86" font-size="13" font-weight="600" fill="#44403c">Host Docker (mesin Jenkins) · project "tiketin"</text>
+
+  <!-- frontend network -->
+  <rect x="225" y="105" width="300" height="300" rx="12" fill="#eff6ff" stroke="#2563eb" stroke-dasharray="6 4"/>
+  <text x="240" y="128" font-size="12" font-weight="600" fill="#1d4ed8">network: frontend (bridge)</text>
+
+  <!-- backend network -->
+  <rect x="395" y="150" width="455" height="230" rx="12" fill="#fff7ed" stroke="#c2410c" stroke-dasharray="6 4"/>
+  <text x="560" y="173" font-size="12" font-weight="600" fill="#9a3412">network: backend (internal: true)</text>
+
+  <!-- app -->
+  <rect x="300" y="210" width="190" height="110" rx="10" fill="#ffffff" stroke="#1c1917" stroke-width="1.5"/>
+  <text x="395" y="236" text-anchor="middle" font-size="15" font-weight="700" fill="#1c1917">app</text>
+  <text x="395" y="256" text-anchor="middle" font-size="11" fill="#57534e">user/tiketin:latest</text>
+  <text x="395" y="273" text-anchor="middle" font-size="11" fill="#57534e">Flask + Gunicorn :8000</text>
+  <text x="395" y="290" text-anchor="middle" font-size="11" fill="#57534e">healthcheck GET /health</text>
+  <text x="395" y="307" text-anchor="middle" font-size="11" fill="#57534e">restart: unless-stopped</text>
+
+  <!-- db -->
+  <rect x="610" y="210" width="190" height="110" rx="10" fill="#ffffff" stroke="#1c1917" stroke-width="1.5"/>
+  <text x="705" y="236" text-anchor="middle" font-size="15" font-weight="700" fill="#1c1917">db</text>
+  <text x="705" y="256" text-anchor="middle" font-size="11" fill="#57534e">postgres:16-alpine</text>
+  <text x="705" y="273" text-anchor="middle" font-size="11" fill="#57534e">healthcheck pg_isready</text>
+  <text x="705" y="290" text-anchor="middle" font-size="11" fill="#57534e">tanpa port publik</text>
+  <text x="705" y="307" text-anchor="middle" font-size="11" fill="#57534e">restart: unless-stopped</text>
+
+  <line x1="490" y1="265" x2="606" y2="265" stroke="#44403c" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="548" y="256" text-anchor="middle" font-size="11" fill="#57534e">db:5432</text>
+  <text x="548" y="290" text-anchor="middle" font-size="10" fill="#9a3412">depends_on:</text>
+  <text x="548" y="303" text-anchor="middle" font-size="10" fill="#9a3412">service_healthy</text>
+
+  <!-- volume -->
+  <path d="M655,345 h100 v28 a50,10 0 0 1 -100,0 z" fill="#f5f5f4" stroke="#78716c"/>
+  <ellipse cx="705" cy="345" rx="50" ry="10" fill="#e7e5e4" stroke="#78716c"/>
+  <text x="645" y="366" text-anchor="end" font-size="11" fill="#44403c">volume db-data</text>
+  <line x1="705" y1="320" x2="705" y2="333" stroke="#44403c" stroke-width="1.4"/>
+
+  <!-- user -->
+  <rect x="30" y="230" width="130" height="70" rx="10" fill="#f0fdf4" stroke="#15803d"/>
+  <text x="95" y="260" text-anchor="middle" font-size="14" font-weight="600" fill="#1c1917">Pengguna</text>
+  <text x="95" y="280" text-anchor="middle" font-size="11" fill="#57534e">browser / curl</text>
+  <line x1="160" y1="265" x2="296" y2="265" stroke="#15803d" stroke-width="1.6" marker-end="url(#a)"/>
+  <text x="234" y="256" text-anchor="start" font-size="11" fill="#15803d">host:8000</text>
+
+  <!-- env -->
+  <rect x="30" y="110" width="150" height="70" rx="10" fill="#fefce8" stroke="#a16207"/>
+  <text x="105" y="138" text-anchor="middle" font-size="13" font-weight="600" fill="#1c1917">.env</text>
+  <text x="105" y="158" text-anchor="middle" font-size="11" fill="#57534e">dari Jenkins Secret file</text>
+  <path d="M180,145 C250,145 300,170 360,206" stroke="#a16207" stroke-width="1.4" stroke-dasharray="5 4" fill="none" marker-end="url(#a)"/>
+
+  <text x="450" y="460" text-anchor="middle" font-size="11" fill="#57534e">Network backend bersifat internal: database tidak bisa diakses dari luar, hanya oleh container app.</text>
+</svg>
