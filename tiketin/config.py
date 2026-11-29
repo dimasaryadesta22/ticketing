@@ -10,7 +10,7 @@ class Config:
     TIMEZONE = os.getenv("APP_TIMEZONE", "Asia/Jakarta")
 
     # Aturan bisnis
-    MAX_TICKETS_PER_ACCOUNT = 5      # satu akun maksimal 4 tiket per event
+    MAX_TICKETS_PER_ACCOUNT = 4      # satu akun maksimal 4 tiket per event
     CANCEL_DEADLINE_DAYS = 1         # pembatalan hanya boleh sebelum H-1
 
     TOKEN_MAX_AGE_SECONDS = 7 * 24 * 3600
