@@ -3,199 +3,274 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tiketin — Tiket Event Kampus</title>
+<meta name="color-scheme" content="light dark">
+<script>
+  // Terapkan mode yang disimpan sebelum halaman tampil, supaya tidak berkedip
+  try { document.querySelector('meta[name="color-scheme"]').content = localStorage.getItem("color-scheme") ?? "light dark"; } catch {}
+</script>
+<title>Tiketin · Tiket Event Kampus</title>
+<link rel="preload" as="image" href="/static/img/hero.webp" fetchpriority="high">
 <style>
+  /* Aturan tampilan lengkap ada di DESIGN.md */
   :root {
-    --bg: #0b0b0d; --bg2: #141418; --card: #1c1c22; --line: #2a2a33;
-    --ink: #f4f4f5; --muted: #a1a1aa; --dim: #71717a;
-    --red: #e11d48; --red-hi: #f43f5e; --ok: #22c55e; --bad: #f87171;
+    color-scheme: light dark;
+    &:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+    &:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+
+    --bg: light-dark(#f7f5f2, #0e0d0c);
+    --surface: light-dark(#ffffff, #181614);
+    --surface-2: light-dark(#efece7, #221f1c);
+    --line: light-dark(#e2ddd5, #2e2a26);
+    --ink: light-dark(#1c1917, #f5f2ee);
+    --muted: light-dark(#6b6560, #a8a29e);
+    --accent: light-dark(#b45309, #f5b041);
+    --on-accent: light-dark(#ffffff, #1c1206);
+    --ok: light-dark(#15803d, #4ade80);
+    --bad: light-dark(#b91c1c, #f87171);
+    --shadow: light-dark(0 18px 40px rgb(28 25 23 / .14), 0 18px 40px rgb(0 0 0 / .55));
+    --pad: clamp(16px, 4vw, 40px);
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body { margin: 0; background: var(--bg); color: var(--ink);
-         font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; }
-  button, input, select { font: inherit; }
+  html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, ::before, ::after { transition: none !important; animation: none !important; } }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 1rem/1.5 system-ui, "Segoe UI", Roboto, sans-serif; }
+  button, input, select { font: inherit; color: inherit; }
   button { cursor: pointer; }
-  .hidden { display: none !important; }
+  img { display: block; max-width: 100%; }
+  [hidden] { display: none !important; }
+  .wrap { max-width: 1200px; margin-inline: auto; padding-inline: var(--pad); }
+  .num { font-variant-numeric: tabular-nums; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---------- tombol ---------- */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 18px;
+         border-radius: 10px; border: 1px solid transparent; font-weight: 650; background: var(--accent); color: var(--on-accent);
+         transition: filter .15s, background .15s, border-color .15s; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:disabled { background: var(--surface-2); color: var(--muted); cursor: not-allowed; filter: none; }
+  .btn.alt { background: transparent; border-color: var(--line); color: var(--ink); }
+  .btn.alt:hover { border-color: var(--muted); filter: none; }
+  .btn.danger { background: transparent; border-color: var(--bad); color: var(--bad); }
+  .btn.danger:hover { background: color-mix(in srgb, var(--bad) 10%, transparent); filter: none; }
+  .btn.sm { min-height: 34px; padding: 0 12px; font-size: .875rem; }
+  .icon-btn { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px;
+              border: 1px solid var(--line); background: var(--surface); }
+  .icon-btn:hover { border-color: var(--muted); }
 
   /* ---------- navbar ---------- */
-  nav { position: fixed; inset: 0 0 auto 0; z-index: 20; height: 64px; padding: 0 4vw;
-        display: flex; align-items: center; justify-content: space-between; gap: 12px;
-        background: linear-gradient(180deg, rgba(0,0,0,.85), rgba(0,0,0,0)); transition: background .3s; }
-  nav.solid { background: rgba(11,11,13,.97); box-shadow: 0 1px 0 var(--line); }
-  .brand { display: flex; align-items: center; gap: 9px; font-weight: 800; font-size: 22px; letter-spacing: .3px; }
-  .brand svg { flex: none; }
-  .brand span { color: var(--red); }
-  .navlinks { display: flex; gap: 22px; font-size: 14px; color: var(--muted); }
-  .navlinks a { color: inherit; text-decoration: none; }
-  .navlinks a:hover { color: var(--ink); }
-  .navright { display: flex; align-items: center; gap: 10px; font-size: 14px; }
-  .avatar { width: 32px; height: 32px; border-radius: 6px; display: grid; place-items: center;
-            font-weight: 700; background: linear-gradient(135deg, var(--red), #7c3aed); }
-  .btn { border: 0; border-radius: 6px; padding: 9px 16px; font-weight: 600; color: #fff; background: var(--red); }
-  .btn:hover { background: var(--red-hi); }
-  .btn:disabled { background: #3f3f46; color: var(--dim); cursor: not-allowed; }
-  .btn.ghost { background: rgba(109,109,110,.55); }
-  .btn.ghost:hover { background: rgba(109,109,110,.4); }
-  .btn.line { background: transparent; border: 1px solid #52525b; color: var(--ink); }
-  .btn.line:hover { border-color: var(--ink); }
-  .btn.lg { padding: 12px 26px; font-size: 16px; }
+  .nav { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--bg) 92%, transparent);
+         border-bottom: 1px solid var(--line); backdrop-filter: saturate(1.2) blur(6px); }
+  .nav .wrap { height: 64px; display: flex; align-items: center; gap: 24px; }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 1.25rem; color: var(--ink); text-decoration: none; }
+  .brand svg { color: var(--accent); }
+  .links { display: flex; gap: 20px; font-size: .9375rem; }
+  .links a { color: var(--muted); text-decoration: none; }
+  .links a:hover { color: var(--ink); }
+  .navright { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+  .who { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .9375rem; }
+  .avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 700;
+            background: var(--surface-2); color: var(--ink); border: 1px solid var(--line); }
 
-  /* ---------- hero ---------- */
-  .hero { position: relative; min-height: 78vh; display: flex; align-items: flex-end; padding: 0 4vw 9vh; overflow: hidden; }
-  .hero-bg { position: absolute; inset: 0; z-index: -2; }
+  /* ikon tombol mode: tampilkan ikon sesuai mode yang sedang aktif, tanpa JS */
+  .theme .moon, .theme .t-moon { display: none; }
+  @media (prefers-color-scheme: dark) {
+    :root:not(:has(meta[name="color-scheme"][content="light"])) .theme .sun,
+    :root:not(:has(meta[name="color-scheme"][content="light"])) .theme .t-sun { display: none; }
+    :root:not(:has(meta[name="color-scheme"][content="light"])) .theme .moon,
+    :root:not(:has(meta[name="color-scheme"][content="light"])) .theme .t-moon { display: inline; }
+  }
+  :root:has(meta[name="color-scheme"][content="dark"]) .theme .sun,
+  :root:has(meta[name="color-scheme"][content="dark"]) .theme .t-sun { display: none; }
+  :root:has(meta[name="color-scheme"][content="dark"]) .theme .moon,
+  :root:has(meta[name="color-scheme"][content="dark"]) .theme .t-moon { display: inline; }
+
+  /* ---------- hero (selalu gelap karena fotonya gelap) ---------- */
+  .hero { position: relative; isolation: isolate; color: #fff; min-height: min(78vh, 680px); display: flex; align-items: flex-end;
+          background: #0e0d0c; }
+  .hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
   .hero::after { content: ""; position: absolute; inset: 0; z-index: -1;
-    background: linear-gradient(90deg, rgba(11,11,13,.95) 0%, rgba(11,11,13,.55) 45%, rgba(11,11,13,.1) 100%),
-                linear-gradient(0deg, var(--bg) 0%, rgba(11,11,13,0) 35%); }
-  .hero-inner { max-width: 620px; }
-  .tag { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; letter-spacing: 2px;
-         text-transform: uppercase; color: var(--muted); }
-  .tag b { color: var(--red); }
-  .hero h1 { font-size: clamp(32px, 5.5vw, 62px); line-height: 1.05; margin: 12px 0 14px; font-weight: 800; }
-  .hero-meta { display: flex; flex-wrap: wrap; gap: 8px 16px; color: #d4d4d8; font-size: 15px; margin-bottom: 16px; }
-  .hero-meta .pill { padding: 2px 8px; border: 1px solid #52525b; border-radius: 4px; font-size: 13px; }
-  .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 22px; }
+    background: linear-gradient(90deg, rgb(14 13 12 / .92) 0%, rgb(14 13 12 / .55) 50%, rgb(14 13 12 / .15) 100%),
+                linear-gradient(0deg, rgb(14 13 12 / .9) 0%, transparent 45%); }
+  .hero .wrap { width: 100%; padding-block: 72px 56px; }
+  .hero-inner { max-width: 640px; }
+  .eyebrow { font-size: .8125rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #f5b041; }
+  .hero h1 { font-size: clamp(2rem, 5vw, 3.75rem); line-height: 1.05; letter-spacing: -.02em; font-weight: 800; margin: 10px 0 16px; }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; color: rgb(255 255 255 / .82); }
+  .hero-meta b { color: #fff; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+  .hero .btn { background: #f5b041; color: #1c1206; }
+  .hero .btn:disabled { background: rgb(255 255 255 / .16); color: rgb(255 255 255 / .6); }
+  .hero .btn.alt { background: rgb(255 255 255 / .08); border-color: rgb(255 255 255 / .35); color: #fff; }
 
-  /* ---------- rows ---------- */
-  main { padding: 0 0 60px; margin-top: -6vh; position: relative; }
-  .row { margin: 0 0 34px; }
-  .row h2 { font-size: 20px; margin: 0 4vw 12px; font-weight: 700; }
-  .row h2 small { color: var(--dim); font-weight: 400; font-size: 13px; margin-left: 8px; }
-  .track { display: flex; gap: 10px; overflow-x: auto; padding: 14px 4vw 22px; scroll-snap-type: x mandatory;
-           scrollbar-width: thin; scrollbar-color: #3f3f46 transparent; }
-  .track::-webkit-scrollbar { height: 6px; } .track::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 3px; }
-  .empty { margin: 0 4vw; color: var(--dim); font-size: 14px; }
+  /* ---------- section ---------- */
+  main { padding-block: 48px 72px; display: grid; gap: 56px; }
+  .sec-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 18px; }
+  .sec-head h2 { font-size: 1.375rem; margin: 0; letter-spacing: -.01em; }
+  .sec-head small { color: var(--muted); }
+  .empty { color: var(--muted); margin: 0; }
 
-  .poster { position: relative; flex: 0 0 auto; width: 240px; aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden;
-            scroll-snap-align: start; cursor: pointer; transition: transform .25s, box-shadow .25s; background: var(--card); }
-  .poster:hover, .poster:focus-visible { transform: scale(1.07); z-index: 2; box-shadow: 0 14px 30px rgba(0,0,0,.6); outline: none; }
-  .poster .art { position: absolute; inset: 0; }
-  .poster .shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.85) 0%, rgba(0,0,0,0) 60%); }
-  .poster .rank { position: absolute; top: 8px; left: 8px; font-size: 11px; font-weight: 700; padding: 3px 7px;
-                  border-radius: 3px; background: var(--red); }
-  .poster .rank.out { background: #3f3f46; }
-  .poster .info { position: absolute; left: 12px; right: 12px; bottom: 10px; }
-  .poster .title { font-weight: 700; font-size: 15px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2;
-                   -webkit-box-orient: vertical; overflow: hidden; }
-  .poster .sub { font-size: 12px; color: #d4d4d8; margin-top: 4px; }
-  .bar { height: 3px; background: rgba(255,255,255,.2); border-radius: 2px; overflow: hidden; margin-top: 7px; }
-  .bar i { display: block; height: 100%; background: var(--red); }
+  /* ---------- kartu event ---------- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+  .card { display: flex; flex-direction: column; text-align: left; padding: 0; border: 1px solid var(--line); border-radius: 14px;
+          background: var(--surface); overflow: hidden; transition: transform .2s, box-shadow .2s, border-color .2s; }
+  .card:hover { transform: translateY(-3px); box-shadow: var(--shadow); border-color: transparent; }
+  .card .ph { position: relative; aspect-ratio: 16 / 9; background: var(--surface-2); }
+  .card .ph img { width: 100%; height: 100%; object-fit: cover; }
+  .chip { position: absolute; top: 10px; left: 10px; font-size: .75rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
+          background: #f5b041; color: #1c1206; }
+  .chip.out { background: rgb(14 13 12 / .8); color: #fff; }
+  .card .bd { padding: 14px 16px 16px; display: grid; gap: 6px; flex: 1; align-content: start; }
+  .card h3 { margin: 0; font-size: 1.0625rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card .meta { color: var(--muted); font-size: .875rem; }
+  .card .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: .875rem; }
+  .card .price { font-weight: 700; }
+  .bar { height: 4px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); }
 
   /* ---------- tiket saya ---------- */
-  .ticket { flex: 0 0 auto; width: 300px; display: flex; border-radius: 10px; overflow: hidden; scroll-snap-align: start;
-            background: var(--card); border: 1px solid var(--line); }
-  .ticket .stub { width: 78px; flex: none; display: grid; place-items: center; position: relative;
-                  border-right: 2px dashed var(--line); }
-  .ticket .stub::before, .ticket .stub::after { content: ""; position: absolute; right: -9px; width: 16px; height: 16px;
-                  border-radius: 50%; background: var(--bg); }
-  .ticket .stub::before { top: -8px; } .ticket .stub::after { bottom: -8px; }
-  .ticket .stub b { writing-mode: vertical-rl; transform: rotate(180deg); font-size: 11px; letter-spacing: 3px; color: rgba(255,255,255,.85); }
-  .ticket .body { padding: 12px 14px; flex: 1; min-width: 0; }
-  .ticket .code { font-family: ui-monospace, Consolas, monospace; font-weight: 700; font-size: 15px; letter-spacing: 1px; }
-  .ticket .ev { font-size: 13px; color: #d4d4d8; margin: 6px 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ticket .when { font-size: 12px; color: var(--dim); }
-  .ticket .foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; }
-  .badge { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 20px; }
-  .badge.ACTIVE { color: var(--ok); background: rgba(34,197,94,.12); }
-  .badge.CANCELLED { color: var(--bad); background: rgba(248,113,113,.12); }
-  .ticket.CANCELLED { opacity: .55; }
-  .link { background: none; border: 0; color: var(--muted); font-size: 12px; text-decoration: underline; padding: 0; }
-  .link:hover { color: var(--ink); }
-
-  /* ---------- modal ---------- */
-  .overlay { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.72); display: grid; place-items: center;
-             padding: 16px; overflow-y: auto; }
-  .modal { width: min(560px, 100%); background: var(--bg2); border-radius: 10px; overflow: hidden; position: relative;
-           box-shadow: 0 30px 80px rgba(0,0,0,.7); animation: pop .18s ease-out; }
-  @keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
-  .modal .close { position: absolute; top: 12px; right: 12px; z-index: 2; width: 34px; height: 34px; border-radius: 50%;
-                  border: 0; color: #fff; background: rgba(0,0,0,.6); font-size: 18px; }
-  .modal .cover { position: relative; aspect-ratio: 16 / 7; }
-  .modal .cover .shade { position: absolute; inset: 0; background: linear-gradient(0deg, var(--bg2) 0%, rgba(20,20,24,0) 70%); }
-  .modal .cover h3 { position: absolute; left: 24px; right: 24px; bottom: 6px; margin: 0; font-size: 28px; line-height: 1.15; }
-  .modal .content { padding: 16px 24px 24px; }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 6px 0 16px; }
-  .stat { background: var(--card); border-radius: 8px; padding: 10px 12px; }
-  .stat small { display: block; color: var(--dim); font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
-  .stat b { font-size: 16px; }
-  .buyrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-  select, input { background: #26262d; border: 1px solid #3f3f46; color: var(--ink); border-radius: 6px; padding: 10px 12px; }
-  select:focus, input:focus { outline: 2px solid var(--red); outline-offset: 0; border-color: transparent; }
-  .hint { color: var(--dim); font-size: 13px; margin-top: 12px; }
-
-  .authbox { padding: 40px 40px 34px; }
-  .authbox h3 { font-size: 28px; margin: 0 0 22px; }
-  .authbox form { display: grid; gap: 12px; }
-  .authbox input { padding: 14px; }
-  .switch { color: var(--dim); font-size: 14px; margin-top: 18px; }
-  .switch button { background: none; border: 0; color: var(--ink); font-weight: 600; padding: 0; }
-  .switch button:hover { text-decoration: underline; }
-  .demo { margin-top: 14px; font-size: 12px; color: var(--dim); }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-
-  #toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(20px); z-index: 60;
-           background: #f4f4f5; color: #18181b; font-weight: 600; font-size: 14px; padding: 12px 18px; border-radius: 6px;
-           box-shadow: 0 10px 30px rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: .25s; max-width: 90vw; }
-  #toast.show { opacity: 1; transform: translateX(-50%); }
-  #toast.err { background: var(--red); color: #fff; }
+  .tickets { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; }
+  .ticket { display: flex; min-height: 132px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); }
+  .ticket .stub { position: relative; flex: none; width: 96px; border-right: 2px dashed var(--line); border-radius: 13px 0 0 13px; overflow: hidden; }
+  .ticket .stub img { width: 100%; height: 100%; object-fit: cover; }
+  .ticket .notch { position: absolute; left: 87px; width: 18px; height: 18px; border-radius: 50%; background: var(--bg); border: 1px solid var(--line); }
+  .ticket .notch.t { top: -10px; } .ticket .notch.b { bottom: -10px; }
+  .ticket { position: relative; }
+  .ticket .bd { padding: 14px 16px; flex: 1; min-width: 0; display: grid; gap: 4px; align-content: start; }
+  .ticket .code { font-family: ui-monospace, Consolas, monospace; font-weight: 700; letter-spacing: .06em; }
+  .ticket .ev { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ticket .when { color: var(--muted); font-size: .8125rem; }
+  .ticket .ft { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  .ticket.CANCELLED { opacity: .6; }
+  .badge { font-size: .75rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+  .badge.ACTIVE { color: var(--ok); background: color-mix(in srgb, var(--ok) 14%, transparent); }
+  .badge.CANCELLED { color: var(--bad); background: color-mix(in srgb, var(--bad) 14%, transparent); }
 
   /* ---------- kelola event (admin) ---------- */
-  .admin { margin: 0 4vw; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--bg2); }
-  .arow { display: grid; grid-template-columns: minmax(0,1fr) 140px 100px 80px 150px; gap: 12px; align-items: center;
-          padding: 12px 16px; border-top: 1px solid var(--line); font-size: 14px; }
-  .arow:first-child { border-top: 0; }
-  .arow.head { color: var(--dim); font-size: 12px; text-transform: uppercase; letter-spacing: 1px; background: var(--card); }
-  .arow .nm { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .arow .act { display: flex; gap: 8px; justify-content: flex-end; }
-  .btn.sm { padding: 6px 12px; font-size: 13px; }
-  .btn.danger { background: transparent; border: 1px solid var(--bad); color: var(--bad); }
-  .btn.danger:hover { background: rgba(248,113,113,.12); }
-  .adminbar { display: flex; gap: 10px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
-  .adminbar small { color: var(--dim); align-self: center; margin-right: auto; }
-  label.f { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+  .table-wrap { border: 1px solid var(--line); border-radius: 14px; overflow-x: auto; background: var(--surface); }
+  table { width: 100%; border-collapse: collapse; font-size: .9375rem; }
+  th, td { padding: 12px 16px; text-align: left; border-top: 1px solid var(--line); white-space: nowrap; }
+  thead th { border-top: 0; background: var(--surface-2); color: var(--muted); font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 650; }
+  td.nm { font-weight: 600; white-space: normal; min-width: 200px; }
+  td.act { text-align: right; } td.act .btn + .btn { margin-left: 6px; }
 
-  footer { padding: 30px 4vw 40px; color: var(--dim); font-size: 13px; border-top: 1px solid var(--line); }
+  /* ---------- dialog ---------- */
+  dialog { width: min(560px, calc(100% - 32px)); max-height: calc(100dvh - 32px); padding: 0; border: 1px solid var(--line);
+           border-radius: 14px; background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+  dialog:modal { overscroll-behavior: contain; }
+  dialog::backdrop { background: rgb(14 13 12 / .6); overflow: hidden; overscroll-behavior: contain; }
+  dialog[open] { animation: pop .18s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98); } }
+  .x { position: absolute; top: 12px; right: 12px; z-index: 1; width: 36px; height: 36px; border-radius: 50%; border: 0;
+       background: rgb(14 13 12 / .55); color: #fff; font-size: 1.1rem; line-height: 1; }
+  .cover { position: relative; aspect-ratio: 16 / 7; color: #fff; }
+  .cover img { width: 100%; height: 100%; object-fit: cover; }
+  .cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(14 13 12 / .85), transparent 65%); }
+  .cover h1 { position: absolute; left: 24px; right: 56px; bottom: 14px; z-index: 1; margin: 0; font-size: 1.625rem; line-height: 1.15; letter-spacing: -.01em; }
+  .dbody { padding: 20px 24px 24px; }
+  .dbody > h1 { font-size: 1.5rem; margin: 0 0 18px; letter-spacing: -.01em; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+  .stat { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+  .stat small { display: block; color: var(--muted); font-size: .75rem; }
+  .stat b { font-size: 1rem; }
+  .buy { display: flex; gap: 10px; align-items: end; flex-wrap: wrap; margin-top: 18px; }
+  .hint { color: var(--muted); font-size: .875rem; margin: 14px 0 0; }
+  .adminbar { display: flex; gap: 8px; align-items: center; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .adminbar small { color: var(--muted); margin-right: auto; }
+  form.stack { display: grid; gap: 14px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  label.f { display: grid; gap: 6px; font-size: .875rem; color: var(--muted); }
+  input, select { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); width: 100%; }
+  select { width: auto; min-width: 88px; }
+  input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 0; border-color: transparent; }
+  .switch { color: var(--muted); font-size: .9375rem; margin-top: 16px; }
+  .linkbtn { background: none; border: 0; padding: 0; color: var(--accent); font-weight: 650; text-decoration: underline; text-underline-offset: 3px; }
+  .demo { margin-top: 12px; font-size: .8125rem; color: var(--muted); }
+  .confirm .dbody p { margin: 0; color: var(--muted); }
+  .confirm .row { display: flex; justify-content: flex-end; gap: 10px; margin-top: 22px; }
 
-  @media (max-width: 640px) {
-    .navlinks { display: none; }
-    .poster { width: 180px; }
-    .hero { min-height: 70vh; }
-    .authbox { padding: 30px 22px; }
-    .grid2 { grid-template-columns: 1fr; }
-    .stats { grid-template-columns: 1fr 1fr; }
-    .arow { grid-template-columns: 1fr auto; }
-    .arow .hide-sm { display: none; }
+  /* ---------- toast ---------- */
+  #toast { position: fixed; inset: auto auto 24px 50%; margin: 0; border: 0; translate: -50% 16px; max-width: min(92vw, 480px);
+           padding: 12px 18px; border-radius: 10px; background: var(--ink); color: var(--bg); font-weight: 600; font-size: .9375rem;
+           box-shadow: var(--shadow); opacity: 0; pointer-events: none; transition: opacity .2s, translate .2s; }
+  #toast.show { opacity: 1; translate: -50% 0; }
+  #toast.err { background: var(--bad); color: #fff; }
+
+  footer { border-top: 1px solid var(--line); color: var(--muted); font-size: .875rem; }
+  footer .wrap { padding-block: 28px 36px; }
+
+  @media (max-width: 720px) {
+    .links, .who span { display: none; }
+    .two, .stats { grid-template-columns: 1fr 1fr; }
+    .tickets { grid-template-columns: 1fr; }
+    .hide-sm { display: none; }
   }
 </style>
 </head>
 <body>
-<nav id="nav">
-  <div style="display:flex;align-items:center;gap:34px">
-    <div class="brand">
-      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="#e11d48" d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a3 3 0 0 0 0 6v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a3 3 0 0 0 0-6z"/><path stroke="#0b0b0d" stroke-width="1.6" stroke-dasharray="2 2" d="M15 5v14"/></svg><b style="font-weight:800">Tiket<span>in</span></b>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Tiketin, ke beranda">
+      <svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v3a3 3 0 0 0 0 6v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a3 3 0 0 0 0-6z"/><path stroke="var(--bg)" stroke-width="1.6" stroke-dasharray="2 2" d="M15 5v14"/></svg>
+      Tiketin
+    </a>
+    <nav class="links" aria-label="Utama">
+      <a href="#events">Event</a>
+      <a href="#mine" id="lnkTickets" hidden>Tiket Saya</a>
+      <a href="#admin" id="lnkAdmin" hidden>Kelola Event</a>
+    </nav>
+    <div class="navright">
+      <button class="icon-btn theme" id="btnTheme" type="button">
+        <svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        <svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <span class="sr t-sun">Ganti ke mode gelap</span><span class="sr t-moon">Ganti ke mode terang</span>
+      </button>
+      <div id="account"></div>
     </div>
-    <div class="navlinks"><a href="#top">Beranda</a><a href="#rowEvents">Event</a><a href="#rowTickets" id="lnkTickets" class="hidden">Tiket Saya</a><a href="#rowAdmin" id="lnkAdmin" class="hidden">Kelola Event</a></div>
   </div>
-  <div class="navright" id="navright"></div>
-</nav>
-
-<header class="hero" id="top">
-  <div class="hero-bg" id="heroBg"></div>
-  <div class="hero-inner" id="hero"></div>
 </header>
 
-<main>
-  <section class="row" id="rowSoon"><h2>Segera Berlangsung <small>dalam 14 hari</small></h2><div class="track" id="soon"></div></section>
-  <section class="row" id="rowEvents"><h2>Semua Event</h2><div class="track" id="events"></div></section>
-  <section class="row hidden" id="rowAdmin"><h2>Kelola Event <small>khusus admin</small></h2><div class="admin" id="adminList"></div></section>
-  <section class="row hidden" id="rowTickets"><h2>Tiket Saya</h2><div class="track" id="tickets"></div></section>
-</main>
-<footer>Tiketin · Platform tiket konser &amp; seminar kampus · Kelompok 5 Komputasi Awan</footer>
+<section class="hero" id="top">
+  <img src="/static/img/hero.webp" alt="" width="1920" height="1280" fetchpriority="high">
+  <div class="wrap"><div class="hero-inner" id="hero"></div></div>
+</section>
 
-<div class="overlay hidden" id="overlay"><div class="modal" id="modal"></div></div>
-<div id="toast"></div>
+<main class="wrap">
+  <section id="soonSec" hidden>
+    <div class="sec-head"><h2>Segera berlangsung</h2><small>14 hari ke depan</small></div>
+    <div class="grid" id="soon"></div>
+  </section>
+  <section id="events">
+    <div class="sec-head"><h2>Semua event</h2></div>
+    <div class="grid" id="eventList"></div>
+  </section>
+  <section id="mine" hidden>
+    <div class="sec-head"><h2>Tiket saya</h2></div>
+    <div class="tickets" id="ticketList"></div>
+  </section>
+  <section id="admin" hidden>
+    <div class="sec-head"><h2>Kelola event</h2><small>khusus admin</small></div>
+    <div class="table-wrap" id="adminList"></div>
+  </section>
+</main>
+
+<footer><div class="wrap">Tiketin · tiket konser dan seminar kampus · Kelompok 5 Komputasi Awan · Foto: Pexels</div></footer>
+
+<dialog id="dlg" closedby="any" aria-labelledby="dlgTitle"></dialog>
+<dialog id="ask" class="confirm" aria-labelledby="askTitle">
+  <form method="dialog" class="dbody">
+    <h1 id="askTitle"></h1>
+    <p id="askMsg"></p>
+    <div class="row">
+      <button class="btn alt" value="cancel" autofocus>Batal</button>
+      <button class="btn danger" value="ok" id="askOk"></button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" popover="manual" role="status" aria-live="polite"></div>
 
 <script>
+// ---------- utilitas ----------
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} },
@@ -204,23 +279,41 @@ let token = store.get("tiketin_token");
 let me = null, events = [], tickets = [];
 
 const $ = id => document.getElementById(id);
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+// Membuat elemen DOM. String anak selalu jadi teks biasa, jadi data dari server tidak bisa menyisipkan HTML.
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith("on")) el.addEventListener(k.slice(2), v);
+    else if (k === "class") el.className = v;
+    else if (k === "style") el.style.cssText = v;
+    else el.setAttribute(k, v === true ? "" : v);
+  }
+  el.append(...kids.flat(Infinity).filter(c => c != null && c !== false));
+  return el;
+}
+
 const rupiah = n => Number(n) === 0 ? "Gratis" : "Rp" + Number(n).toLocaleString("id-ID");
 const tgl = (s, o = { weekday: "short", day: "numeric", month: "short", year: "numeric" }) =>
   new Date(s + "T00:00:00").toLocaleDateString("id-ID", o);
 const daysTo = s => Math.round((new Date(s + "T00:00:00") - new Date(new Date().toDateString())) / 864e5);
 
-// Gambar poster dibuat dari nama event (tanpa upload foto)
-function art(name) {
-  let h = 0; for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
-  const a = h % 360, b = (a + 40 + (h >> 8) % 80) % 360, ang = (h >> 4) % 360;
-  return `radial-gradient(circle at ${20 + h % 60}% ${20 + (h >> 3) % 50}%, hsla(${b},90%,60%,.55), transparent 55%),
-          linear-gradient(${ang}deg, hsl(${a},70%,22%), hsl(${b},75%,38%))`;
+// Foto dipilih dari nama event (tabel events tidak punya kolom gambar)
+function photo(name) {
+  const n = name.toLowerCase();
+  if (/seminar|talkshow|kuliah umum|webinar/.test(n)) return "/static/img/seminar.webp";
+  if (/workshop|pelatihan|kelas|bootcamp/.test(n)) return "/static/img/workshop.webp";
+  return "/static/img/konser.webp";
 }
+const img = (name, w = 960, h_ = 640) => h("img", { src: photo(name), alt: "", width: w, height: h_, loading: "lazy", decoding: "async" });
 
 function toast(msg, err = false) {
-  const t = $("toast"); t.textContent = msg; t.className = "show" + (err ? " err" : "");
-  clearTimeout(toast.t); toast.t = setTimeout(() => t.className = "", 3500);
+  // popover supaya toast tampil di atas dialog yang sedang terbuka
+  const t = $("toast"); t.textContent = msg; t.className = err ? "err" : "";
+  if (t.matches(":popover-open")) t.hidePopover();
+  t.showPopover(); requestAnimationFrame(() => t.classList.add("show"));
+  clearTimeout(toast.t); toast.t = setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.hidePopover(), 200); }, 3500);
 }
 
 async function api(path, opts = {}) {
@@ -242,245 +335,253 @@ function formData(form) {
   return d;
 }
 
-// ---------- render ----------
-function renderNav() {
-  $("navright").innerHTML = me
-    ? `${me.is_admin ? `<button class="btn line" id="btnAdd">+ Tambah Event</button>` : ""}
-       <div class="avatar" title="${esc(me.name)}">${esc(me.name.trim()[0] || "?").toUpperCase()}</div>
-       <span style="color:var(--muted)">${esc(me.name)}</span>
-       <button class="btn ghost" id="btnOut">Keluar</button>`
-    : `<button class="btn" id="btnIn">Masuk</button>`;
-  if (me) {
-    $("btnOut").onclick = () => { token = null; store.set("tiketin_token", null); toast("Kamu sudah keluar"); refresh(); };
-    if (me.is_admin) $("btnAdd").onclick = openAdd;
-  } else $("btnIn").onclick = () => openAuth("login");
-  $("lnkTickets").classList.toggle("hidden", !me);
-  $("rowTickets").classList.toggle("hidden", !me);
-  const admin = !!(me && me.is_admin);
-  $("lnkAdmin").classList.toggle("hidden", !admin);
-  $("rowAdmin").classList.toggle("hidden", !admin);
+// ---------- mode terang / gelap ----------
+// Dua status: ikut sistem (tidak disimpan) atau kebalikan dari sistem (disimpan).
+const meta = document.querySelector('meta[name="color-scheme"]');
+const sysDark = matchMedia("(prefers-color-scheme: dark)");
+const shownDark = () => meta.content === "dark" || (meta.content === "light dark" && sysDark.matches);
+$("btnTheme").onclick = () => {
+  const target = shownDark() ? "light" : "dark";
+  const matchesSystem = (target === "dark") === sysDark.matches;
+  store.set("color-scheme", matchesSystem ? null : target);
+  meta.content = matchesSystem ? "light dark" : target;
+};
+addEventListener("storage", e => { if (e.key === "color-scheme") meta.content = e.newValue ?? "light dark"; });
+
+// ---------- dialog ----------
+const dlg = $("dlg");
+function openDialog(...content) {
+  dlg.replaceChildren(h("button", { class: "x", type: "button", "aria-label": "Tutup", onclick: () => dlg.close() }, "✕"), ...content);
+  if (!dlg.open) dlg.showModal();
+}
+// Pengganti confirm(): resolve true kalau tombol utama diklik
+function ask(title, msg, okLabel) {
+  const d = $("ask");
+  $("askTitle").textContent = title; $("askMsg").textContent = msg; $("askOk").textContent = okLabel;
+  d.returnValue = ""; d.showModal();
+  return new Promise(done => d.addEventListener("close", () => { const ok = d.returnValue === "ok"; d.returnValue = ""; done(ok); }, { once: true }));
+}
+// Fallback klik di luar dialog untuk browser tanpa dukungan closedby (Safari)
+if (!("closedBy" in HTMLDialogElement.prototype)) {
+  const outside = (e, d) => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+  let down = false;
+  dlg.addEventListener("pointerdown", e => { down = outside(e, dlg); });
+  dlg.addEventListener("pointerup", e => { if (down && outside(e, dlg)) dlg.close(); });
 }
 
-function renderAdmin() {
-  if (!me || !me.is_admin) return;
-  $("adminList").innerHTML = `<div class="arow head"><span>Event</span><span class="hide-sm">Tanggal</span>
-      <span class="hide-sm">Harga</span><span class="hide-sm">Terjual</span><span></span></div>` +
-    (events.map(e => `<div class="arow">
-      <span class="nm" title="${esc(e.name)}">${esc(e.name)}</span>
-      <span class="hide-sm">${tgl(e.event_date)}</span>
-      <span class="hide-sm">${rupiah(e.price)}</span>
-      <span class="hide-sm">${e.sold} / ${e.quota}</span>
-      <span class="act"><button class="btn line sm" data-edit="${e.id}">Ubah</button>
-        <button class="btn danger sm" data-del="${e.id}">Hapus</button></span></div>`).join("")
-     || `<div class="arow"><span class="nm" style="color:var(--dim)">Belum ada event.</span></div>`);
-  document.querySelectorAll("[data-edit]").forEach(b => b.onclick = () => openEdit(+b.dataset.edit));
-  document.querySelectorAll("[data-del]").forEach(b => b.onclick = () => deleteEvent(+b.dataset.del));
+// ---------- render ----------
+function renderNav() {
+  const acc = $("account");
+  if (me) {
+    acc.replaceChildren(h("div", { class: "who" },
+      me.is_admin && h("button", { class: "btn alt sm", type: "button", onclick: openAdd }, "+ Tambah event"),
+      h("span", null, me.name),
+      h("div", { class: "avatar", "aria-hidden": "true" }, (me.name.trim()[0] || "?").toUpperCase()),
+      h("button", { class: "btn alt sm", type: "button", onclick: logout }, "Keluar")));
+  } else {
+    acc.replaceChildren(h("button", { class: "btn sm", type: "button", onclick: () => openAuth("login") }, "Masuk"));
+  }
+  const admin = !!(me && me.is_admin);
+  $("lnkTickets").hidden = $("mine").hidden = !me;
+  $("lnkAdmin").hidden = $("admin").hidden = !admin;
 }
 
 function renderHero() {
   const pick = events.filter(e => e.available > 0).sort((a, b) => b.quota - a.quota)[0] || events[0];
-  if (!pick) { $("hero").innerHTML = `<h1>Belum ada event</h1>`; $("heroBg").style.background = "#111"; return; }
-  $("heroBg").style.background = art(pick.name);
+  if (!pick) { $("hero").replaceChildren(h("h1", null, "Belum ada event")); return; }
   const d = daysTo(pick.event_date);
-  $("hero").innerHTML = `
-    <div class="tag"><b>●</b> Event Unggulan</div>
-    <h1>${esc(pick.name)}</h1>
-    <div class="hero-meta">
-      <span>${tgl(pick.event_date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</span>
-      <span class="pill">${d === 0 ? "Hari ini" : d + " hari lagi"}</span>
-      <span>${rupiah(pick.price)}</span>
-      <span>Sisa <b>${pick.available}</b> dari ${pick.quota} tiket</span>
-    </div>
-    <div class="hero-actions">
-      <button class="btn lg" id="heroBuy" ${pick.available ? "" : "disabled"}>${pick.available ? "▶  Beli Tiket" : "Tiket Habis"}</button>
-      <button class="btn ghost lg" id="heroInfo">ⓘ  Info Lengkap</button>
-    </div>`;
-  $("heroBuy").onclick = () => openEvent(pick.id);
-  $("heroInfo").onclick = () => openEvent(pick.id);
+  $("hero").replaceChildren(
+    h("div", { class: "eyebrow" }, "Event pilihan"),
+    h("h1", null, pick.name),
+    h("div", { class: "hero-meta num" },
+      h("span", null, tgl(pick.event_date, { weekday: "long", day: "numeric", month: "long", year: "numeric" })),
+      h("span", null, d === 0 ? "Hari ini" : d + " hari lagi"),
+      h("span", null, rupiah(pick.price)),
+      h("span", null, "Sisa ", h("b", null, String(pick.available)), " dari " + pick.quota + " tiket")),
+    h("div", { class: "hero-actions" },
+      h("button", { class: "btn", type: "button", disabled: !pick.available, onclick: () => openEvent(pick.id) },
+        pick.available ? "Beli tiket" : "Tiket habis"),
+      h("button", { class: "btn alt", type: "button", onclick: () => openEvent(pick.id) }, "Lihat detail")));
 }
 
-function posterHTML(e) {
+function card(e) {
   const pct = Math.round(e.sold / e.quota * 100);
-  const rank = e.available === 0 ? `<span class="rank out">HABIS</span>`
-    : e.available <= Math.max(5, e.quota * .2) ? `<span class="rank">SISA ${e.available}</span>` : "";
-  return `<div class="poster" tabindex="0" data-id="${e.id}">
-    <div class="art" style="background:${art(e.name)}"></div><div class="shade"></div>${rank}
-    <div class="info"><div class="title">${esc(e.name)}</div>
-      <div class="sub">${tgl(e.event_date)} · ${rupiah(e.price)}</div>
-      <div class="bar"><i style="width:${pct}%"></i></div></div></div>`;
+  const chip = e.available === 0 ? h("span", { class: "chip out" }, "Habis")
+    : e.available <= Math.max(5, e.quota * .2) ? h("span", { class: "chip" }, "Sisa " + e.available) : null;
+  return h("button", { class: "card", type: "button", onclick: () => openEvent(e.id), "aria-label": e.name + ", " + tgl(e.event_date) },
+    h("div", { class: "ph" }, img(e.name), chip),
+    h("div", { class: "bd" },
+      h("h3", null, e.name),
+      h("div", { class: "meta num" }, tgl(e.event_date)),
+      h("div", { class: "bar", "aria-hidden": "true" }, h("i", { style: `width:${pct}%` })),
+      h("div", { class: "foot num" }, h("span", { class: "price" }, rupiah(e.price)), h("span", { class: "meta" }, `${e.sold}/${e.quota} terjual`))));
 }
 
-function renderRows() {
-  const soon = events.filter(e => daysTo(e.event_date) <= 14);
-  $("rowSoon").classList.toggle("hidden", soon.length === 0);
-  $("soon").innerHTML = soon.map(posterHTML).join("");
-  $("events").innerHTML = events.map(posterHTML).join("") || `<p class="empty">Belum ada event.</p>`;
-  document.querySelectorAll(".poster").forEach(p => {
-    p.onclick = () => openEvent(+p.dataset.id);
-    p.onkeydown = ev => { if (ev.key === "Enter") openEvent(+p.dataset.id); };
-  });
+function renderEvents() {
+  const soon = events.filter(e => { const d = daysTo(e.event_date); return d >= 0 && d <= 14; });
+  $("soonSec").hidden = soon.length === 0;
+  $("soon").replaceChildren(...soon.map(card));
+  $("eventList").replaceChildren(...(events.length ? events.map(card) : [h("p", { class: "empty" }, "Belum ada event.")]));
 }
 
 function renderTickets() {
   if (!me) return;
-  $("tickets").innerHTML = tickets.map(t => `
-    <div class="ticket ${t.status}">
-      <div class="stub" style="background:${art(t.event.name)}"><b>TIKETIN</b></div>
-      <div class="body">
-        <div class="code">${t.code}</div>
-        <div class="ev">${esc(t.event.name)}</div>
-        <div class="when">${tgl(t.event.event_date)} · ${rupiah(t.event.price)}</div>
-        <div class="foot"><span class="badge ${t.status}">${t.status === "ACTIVE" ? "Aktif" : "Dibatalkan"}</span>
-          ${t.status === "ACTIVE" ? `<button class="link" data-code="${t.code}">Batalkan</button>` : ""}</div>
-      </div></div>`).join("") || `<p class="empty">Belum punya tiket. Pilih event di atas untuk membeli.</p>`;
-  document.querySelectorAll("[data-code]").forEach(b => b.onclick = () => cancelTicket(b.dataset.code));
+  $("ticketList").replaceChildren(...(tickets.length ? tickets.map(t =>
+    h("article", { class: "ticket " + t.status },
+      h("div", { class: "stub" }, img(t.event.name, 192, 264)),
+      h("span", { class: "notch t", "aria-hidden": "true" }), h("span", { class: "notch b", "aria-hidden": "true" }),
+      h("div", { class: "bd" },
+        h("div", { class: "code" }, t.code),
+        h("div", { class: "ev" }, t.event.name),
+        h("div", { class: "when num" }, tgl(t.event.event_date) + " · " + rupiah(t.event.price)),
+        h("div", { class: "ft" },
+          h("span", { class: "badge " + t.status }, t.status === "ACTIVE" ? "Aktif" : "Dibatalkan"),
+          t.status === "ACTIVE" && h("button", { class: "btn alt sm", type: "button", onclick: () => cancelTicket(t.code) }, "Batalkan")))))
+    : [h("p", { class: "empty" }, "Belum punya tiket. Pilih event di atas untuk membeli.")]));
 }
 
-// ---------- modal ----------
-function openModal(html) {
-  $("modal").innerHTML = `<button class="close" aria-label="Tutup" id="mClose">✕</button>` + html;
-  $("overlay").classList.remove("hidden");
-  $("mClose").onclick = closeModal;
+function renderAdmin() {
+  if (!me || !me.is_admin) return;
+  $("adminList").replaceChildren(h("table", null,
+    h("thead", null, h("tr", null, h("th", null, "Event"), h("th", { class: "hide-sm" }, "Tanggal"),
+      h("th", { class: "hide-sm" }, "Harga"), h("th", null, "Terjual"), h("th", null, h("span", { class: "sr" }, "Aksi")))),
+    h("tbody", null, events.length ? events.map(e => h("tr", null,
+      h("td", { class: "nm" }, e.name),
+      h("td", { class: "hide-sm num" }, tgl(e.event_date)),
+      h("td", { class: "hide-sm num" }, rupiah(e.price)),
+      h("td", { class: "num" }, `${e.sold} / ${e.quota}`),
+      h("td", { class: "act" },
+        h("button", { class: "btn alt sm", type: "button", onclick: () => openEdit(e.id) }, "Ubah"),
+        h("button", { class: "btn danger sm", type: "button", onclick: () => deleteEvent(e.id) }, "Hapus"))))
+      : h("tr", null, h("td", { colspan: 5, class: "empty" }, "Belum ada event.")))));
 }
-function closeModal() { $("overlay").classList.add("hidden"); }
-$("overlay").onclick = e => { if (e.target.id === "overlay") closeModal(); };
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 
+// ---------- dialog isi ----------
 function openEvent(id) {
   const e = events.find(x => x.id === id); if (!e) return;
   const mine = tickets.filter(t => t.event_id === id && t.status === "ACTIVE").length;
   const max = Math.min(4 - mine, e.available);
-  openModal(`
-    <div class="cover" style="background:${art(e.name)}"><div class="shade"></div><h3>${esc(e.name)}</h3></div>
-    <div class="content">
-      <div class="stats">
-        <div class="stat"><small>Tanggal</small><b>${tgl(e.event_date)}</b></div>
-        <div class="stat"><small>Harga</small><b>${rupiah(e.price)}</b></div>
-        <div class="stat"><small>Sisa kuota</small><b>${e.available} / ${e.quota}</b></div>
-      </div>
-      <div class="bar" style="height:5px;margin:0 0 18px"><i style="width:${Math.round(e.sold / e.quota * 100)}%"></i></div>
-      ${!me ? `<button class="btn lg" id="mLogin">Masuk untuk membeli</button>`
-        : e.available === 0 ? `<button class="btn lg" disabled>Tiket Habis</button>`
-        : max <= 0 ? `<button class="btn lg" disabled>Batas 4 tiket tercapai</button>`
-        : `<div class="buyrow">
-             <select id="mQty">${Array.from({ length: max }, (_, i) => `<option>${i + 1}</option>`).join("")}</select>
-             <button class="btn lg" id="mBuy">Beli Tiket</button>
-           </div>`}
-      <p class="hint">Maksimal 4 tiket per akun untuk setiap event. ${me ? `Kamu punya ${mine} tiket aktif di event ini.` : ""}
-        Pembatalan bisa dilakukan paling lambat H-2.</p>
-      ${me && me.is_admin ? `<div class="adminbar"><small>Admin · terjual ${e.sold} tiket</small>
-        <button class="btn line sm" id="mEdit">Ubah Event</button>
-        <button class="btn danger sm" id="mDel">Hapus Event</button></div>` : ""}
-    </div>`);
-  if ($("mEdit")) { $("mEdit").onclick = () => openEdit(id); $("mDel").onclick = () => deleteEvent(id); }
-  if (!me) $("mLogin").onclick = () => openAuth("login");
-  if ($("mBuy")) $("mBuy").onclick = () => buy(id, parseInt($("mQty").value, 10));
+  let action;
+  if (!me) action = h("button", { class: "btn", type: "button", autofocus: true, onclick: () => openAuth("login") }, "Masuk untuk membeli");
+  else if (e.available === 0) action = h("button", { class: "btn", type: "button", disabled: true }, "Tiket habis");
+  else if (max <= 0) action = h("button", { class: "btn", type: "button", disabled: true }, "Batas 4 tiket tercapai");
+  else {
+    const qty = h("select", { id: "qty" }, Array.from({ length: max }, (_, i) => h("option", null, String(i + 1))));
+    action = [h("label", { class: "f", for: "qty" }, "Jumlah", qty),
+              h("button", { class: "btn", type: "button", autofocus: true, onclick: () => buy(id, parseInt(qty.value, 10)) }, "Beli tiket")];
+  }
+  openDialog(
+    h("div", { class: "cover" }, img(e.name), h("h1", { id: "dlgTitle" }, e.name)),
+    h("div", { class: "dbody" },
+      h("div", { class: "stats num" },
+        h("div", { class: "stat" }, h("small", null, "Tanggal"), h("b", null, tgl(e.event_date))),
+        h("div", { class: "stat" }, h("small", null, "Harga"), h("b", null, rupiah(e.price))),
+        h("div", { class: "stat" }, h("small", null, "Sisa kuota"), h("b", null, `${e.available} / ${e.quota}`))),
+      h("div", { class: "bar", "aria-hidden": "true" }, h("i", { style: `width:${Math.round(e.sold / e.quota * 100)}%` })),
+      h("div", { class: "buy" }, action),
+      h("p", { class: "hint" }, "Maksimal 4 tiket per akun untuk tiap event. ",
+        me ? `Kamu punya ${mine} tiket aktif di event ini. ` : "", "Batal paling lambat H-2."),
+      me && me.is_admin && h("div", { class: "adminbar" },
+        h("small", null, `Admin · terjual ${e.sold} tiket`),
+        h("button", { class: "btn alt sm", type: "button", onclick: () => openEdit(id) }, "Ubah"),
+        h("button", { class: "btn danger sm", type: "button", onclick: () => deleteEvent(id) }, "Hapus"))));
 }
 
 function openAuth(mode) {
   const login = mode === "login";
-  openModal(`<div class="authbox">
-    <h3>${login ? "Masuk" : "Daftar Akun"}</h3>
-    <form id="authForm">
-      ${login ? "" : `<input name="name" placeholder="Nama lengkap" required>`}
-      <input name="email" type="email" placeholder="Email" required>
-      <input name="password" type="password" placeholder="Password${login ? "" : " (min. 8 karakter)"}" required>
-      <button class="btn lg">${login ? "Masuk" : "Daftar"}</button>
-    </form>
-    <div class="switch">${login ? "Belum punya akun?" : "Sudah punya akun?"}
-      <button id="authSwitch">${login ? "Daftar sekarang" : "Masuk"}</button></div>
-    ${login ? `<div class="demo">Akun demo: pembeli@tiketin.local / pembeli123</div>` : ""}
-  </div>`);
-  $("authSwitch").onclick = () => openAuth(login ? "register" : "login");
-  $("authForm").onsubmit = async ev => {
+  const form = h("form", { class: "stack", onsubmit: async ev => {
     ev.preventDefault();
     try {
       const r = await api(login ? "/api/auth/login" : "/api/auth/register", { method: "POST", body: formData(ev.target) });
       token = r.token; store.set("tiketin_token", token);
-      closeModal(); toast(login ? "Selamat datang, " + r.user.name : "Akun berhasil dibuat"); refresh();
+      dlg.close(); toast(login ? "Halo, " + r.user.name : "Akun berhasil dibuat"); refresh();
     } catch (e) { toast(e.message, true); }
-  };
+  } },
+    !login && h("label", { class: "f" }, "Nama lengkap", h("input", { name: "name", autocomplete: "name", required: true, autofocus: true })),
+    h("label", { class: "f" }, "Email", h("input", { name: "email", type: "email", autocomplete: "email", required: true, autofocus: login })),
+    h("label", { class: "f" }, login ? "Password" : "Password (min. 8 karakter)",
+      h("input", { name: "password", type: "password", autocomplete: login ? "current-password" : "new-password", minlength: login ? null : 8, required: true })),
+    h("button", { class: "btn" }, login ? "Masuk" : "Daftar"));
+  openDialog(h("div", { class: "dbody" },
+    h("h1", { id: "dlgTitle" }, login ? "Masuk" : "Daftar akun"), form,
+    h("p", { class: "switch" }, login ? "Belum punya akun? " : "Sudah punya akun? ",
+      h("button", { class: "linkbtn", type: "button", onclick: () => openAuth(login ? "register" : "login") }, login ? "Daftar" : "Masuk")),
+    login && h("p", { class: "demo" }, "Akun demo: pembeli@tiketin.local / pembeli123")));
+}
+
+function eventForm(title, e, onSubmit) {
+  const minQuota = e ? Math.max(1, e.sold) : 1;
+  openDialog(h("div", { class: "dbody" },
+    h("h1", { id: "dlgTitle" }, title),
+    h("form", { class: "stack", onsubmit: ev => { ev.preventDefault(); onSubmit(formData(ev.target)); } },
+      h("label", { class: "f" }, "Nama event", h("input", { name: "name", value: e?.name, maxlength: 150, required: true, autofocus: true })),
+      h("div", { class: "two" },
+        h("label", { class: "f" }, "Tanggal", h("input", { name: "event_date", type: "date", value: e?.event_date, required: true })),
+        h("label", { class: "f" }, e ? `Kuota (min. ${minQuota})` : "Kuota", h("input", { name: "quota", type: "number", min: minQuota, value: e?.quota, required: true }))),
+      h("label", { class: "f" }, "Harga (Rp, 0 = gratis)", h("input", { name: "price", type: "number", min: 0, value: e?.price, required: true })),
+      h("button", { class: "btn" }, e ? "Simpan perubahan" : "Simpan event")),
+    e && h("p", { class: "hint" }, `Sudah terjual ${e.sold} tiket. Kuota tidak bisa diturunkan di bawah angka itu.`)));
 }
 
 function openAdd() {
-  openModal(`<div class="authbox">
-    <h3>Tambah Event</h3>
-    <form id="addForm">
-      <input name="name" placeholder="Nama event" required>
-      <div class="grid2"><input name="event_date" type="date" required>
-        <input name="quota" type="number" min="1" placeholder="Kuota" required></div>
-      <input name="price" type="number" min="0" placeholder="Harga (Rp), 0 = gratis" required>
-      <button class="btn lg">Simpan Event</button>
-    </form></div>`);
-  $("addForm").onsubmit = async ev => {
-    ev.preventDefault();
-    try { await api("/api/events", { method: "POST", body: formData(ev.target) }); closeModal(); toast("Event ditambahkan"); refresh(); }
+  eventForm("Tambah event", null, async d => {
+    try { await api("/api/events", { method: "POST", body: d }); dlg.close(); toast("Event ditambahkan"); refresh(); }
     catch (e) { toast(e.message, true); }
-  };
+  });
 }
 
 function openEdit(id) {
   const e = events.find(x => x.id === id); if (!e) return;
-  openModal(`<div class="authbox">
-    <h3>Ubah Event</h3>
-    <form id="editForm">
-      <label class="f">Nama event<input name="name" value="${esc(e.name)}" required></label>
-      <div class="grid2">
-        <label class="f">Tanggal<input name="event_date" type="date" value="${e.event_date}" required></label>
-        <label class="f">Kuota (min. ${Math.max(1, e.sold)})<input name="quota" type="number" min="${Math.max(1, e.sold)}" value="${e.quota}" required></label>
-      </div>
-      <label class="f">Harga (Rp)<input name="price" type="number" min="0" value="${e.price}" required></label>
-      <button class="btn lg">Simpan Perubahan</button>
-    </form>
-    <p class="hint">Sudah terjual ${e.sold} tiket. Kuota tidak bisa diturunkan di bawah angka itu.</p></div>`);
-  $("editForm").onsubmit = async ev => {
-    ev.preventDefault();
-    const d = formData(ev.target), body = {};
+  eventForm("Ubah event", e, async d => {
+    const body = {};
     for (const k of ["name", "event_date", "price", "quota"]) if (d[k] !== e[k]) body[k] = d[k];   // kirim yang berubah saja
-    if (!Object.keys(body).length) { closeModal(); return; }
-    try { await api(`/api/events/${id}`, { method: "PUT", body }); closeModal(); toast("Event diperbarui"); refresh(); }
+    if (!Object.keys(body).length) { dlg.close(); return; }
+    try { await api(`/api/events/${id}`, { method: "PUT", body }); dlg.close(); toast("Event diperbarui"); refresh(); }
     catch (err) { toast(err.message, true); }
-  };
+  });
 }
 
+// ---------- aksi ----------
 async function deleteEvent(id) {
   const e = events.find(x => x.id === id); if (!e) return;
-  if (!confirm(`Hapus event "${e.name}"?`)) return;
+  if (!await ask("Hapus event?", `"${e.name}" akan dihapus.`, "Hapus")) return;
   try {
     await api(`/api/events/${id}`, { method: "DELETE" });
   } catch (err) {
     if (err.code !== "EVENT_HAS_TICKETS") { toast(err.message, true); return; }
-    if (!confirm(`Event ini sudah punya ${e.sold} tiket terjual. Hapus paksa? Semua tiket di event ini ikut terhapus.`)) return;
+    if (!await ask("Event sudah punya tiket", `Sudah terjual ${e.sold} tiket. Kalau dihapus, semua tiket di event ini ikut terhapus.`, "Hapus paksa")) return;
     try { await api(`/api/events/${id}?force=1`, { method: "DELETE" }); }
     catch (err2) { toast(err2.message, true); return; }
   }
-  closeModal(); toast("Event dihapus"); refresh();
+  if (dlg.open) dlg.close();
+  toast("Event dihapus"); refresh();
 }
 
-// ---------- aksi ----------
 async function buy(id, quantity) {
-  try { const r = await api(`/api/events/${id}/tickets`, { method: "POST", body: { quantity } });
-        closeModal(); toast("Berhasil membeli " + r.tickets.length + " tiket 🎉"); }
-  catch (e) { toast(e.message, true); }
+  try {
+    const r = await api(`/api/events/${id}/tickets`, { method: "POST", body: { quantity } });
+    dlg.close(); toast(`Berhasil membeli ${r.tickets.length} tiket`);
+  } catch (e) { toast(e.message, true); }
   await refresh();
 }
 
 async function cancelTicket(code) {
-  if (!confirm("Batalkan tiket " + code + "? Kuota akan dikembalikan.")) return;
+  if (!await ask("Batalkan tiket?", `Tiket ${code} dibatalkan dan kuotanya dikembalikan.`, "Batalkan tiket")) return;
   try { await api(`/api/tickets/${code}/cancel`, { method: "POST" }); toast("Tiket dibatalkan, kuota dikembalikan"); }
   catch (e) { toast(e.message, true); }
   refresh();
 }
+
+function logout() { token = null; store.set("tiketin_token", null); toast("Kamu sudah keluar"); refresh(); }
 
 async function refresh() {
   me = null; tickets = [];
   if (token) { try { me = (await api("/api/auth/me")).user; } catch { token = null; store.set("tiketin_token", null); } }
   events = (await api("/api/events")).events;
   if (me) tickets = (await api("/api/tickets/me")).tickets;
-  renderNav(); renderHero(); renderRows(); renderTickets(); renderAdmin();
+  renderNav(); renderHero(); renderEvents(); renderTickets(); renderAdmin();
 }
 
-window.addEventListener("scroll", () => $("nav").classList.toggle("solid", scrollY > 40));
 refresh();
 </script>
 </body>
