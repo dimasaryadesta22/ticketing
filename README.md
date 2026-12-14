@@ -150,3 +150,16 @@ Pipeline **gagal** jika tiket terjual ≠ 20 (overselling) atau ada respons sela
 ├── tests/                   # pytest
 └── docs/                    # panduan setup, skenario demo, diagram
 ```
+
+
+## Tubes 2: Cek Kesiapan Azure for Students
+| Item | Hasil |
+|---|---|
+| Pemilik langganan | Dimas Dwi Karunia Ramadhan (Cloud Lead) |
+| Region diizinkan | indonesiacentral, centralindia, malaysiawest, eastasia, indiasouthcentral |
+| Region terpilih | Indonesia Central |
+| Sisa kredit | $71 (per 14 Desember 2026) |
+| Uji resource | storage account stk02tiketinuji dibuat lalu dihapus |
+| Resource group | rg-k02-tiketin (kelompok=K02, matakuliah=komputasi-awan) |
+| Contributor | Uray, Dimas Arya, Favian |
+| Budget | $10/bulan, alert 50% dan 90% 
